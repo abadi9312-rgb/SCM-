@@ -1,0 +1,1017 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ProcureAI — Executive SCM Automation Suite</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+          colors: { navy: { 950: '#020617', 900: '#0F172A', 800: '#1E293B', 700: '#334155' } }
+        }
+      }
+    };
+  </script>
+  <style>
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    .dark-scroll::-webkit-scrollbar-thumb { background: #334155; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .fade-in { animation: fadeIn 0.18s ease-out; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+    .input-field {
+      width: 100%; border-radius: 0.75rem; border: 1px solid #cbd5e1;
+      background-color: #ffffff; padding: 0.55rem 0.8rem; font-size: 0.875rem;
+      color: #0f172a; transition: all 0.15s ease;
+    }
+    .input-field:focus { outline: none; border-color: #4f46e5; box-shadow: 0 0 0 3px rgba(79,70,229,0.14); }
+    .label-text { display: block; font-size: 0.72rem; font-weight: 600; color: #334155; margin-bottom: 0.3rem; }
+    @media print {
+      body * { visibility: hidden !important; }
+      #printModalContent, #printModalContent * { visibility: visible !important; }
+      #printModalContent { position: fixed !important; inset: 0 !important; width: 100% !important; max-width: 100% !important; margin: 0 !important; padding: 24px !important; box-shadow: none !important; border: none !important; background: #fff !important; }
+      .no-print { display: none !important; }
+    }
+  </style>
+</head>
+<body class="bg-[#F8FAFC] text-slate-900 font-sans antialiased">
+  <div id="app" class="min-h-screen flex">
+    <div id="sidebarBackdrop" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-40 hidden lg:hidden"></div>
+
+    <!-- Collapsible Deep Navy Sidebar -->
+    <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-50 h-screen w-72 shrink-0 bg-[#0F172A] text-slate-200 flex flex-col transform -translate-x-full lg:translate-x-0 transition-all duration-200 shadow-2xl">
+      <div class="px-4 h-16 flex items-center justify-between border-b border-slate-800/80 shrink-0">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-9 h-9 shrink-0 rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 text-white flex items-center justify-center font-extrabold shadow-lg shadow-indigo-500/30">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+          </div>
+          <div class="sidebar-label truncate">
+            <div class="font-bold text-white tracking-tight leading-none">ProcureAI</div>
+            <div class="text-[11px] text-indigo-300 font-medium mt-0.5">Executive SCM Suite</div>
+          </div>
+        </div>
+        <button id="closeSidebarBtn" class="lg:hidden p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800">✕</button>
+      </div>
+
+      <div class="sidebar-label px-4 pt-3 pb-2 shrink-0">
+        <div class="px-3 py-2 rounded-xl bg-emerald-500/10 border border-emerald-500/25 flex items-center justify-between">
+          <span class="text-[11px] font-semibold text-emerald-300 flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            All 12 Steps Unlocked
+          </span>
+          <span class="text-[10px] font-mono text-emerald-200/80">FREE NAV</span>
+        </div>
+      </div>
+
+      <nav id="sidebarNav" class="flex-1 overflow-y-auto dark-scroll py-2 space-y-0.5"></nav>
+
+      <div class="p-3 border-t border-slate-800/80 bg-slate-950/40 shrink-0 space-y-2">
+        <div class="sidebar-label grid grid-cols-2 gap-2">
+          <button id="exportCsvBtn" class="px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-medium text-slate-200 transition">CSV Export</button>
+          <button id="exportJsonBtn" class="px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-medium text-slate-200 transition">JSON Export</button>
+        </div>
+        <button id="sidebarAuditBtn" class="w-full px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold flex items-center justify-center gap-2 transition shadow-md">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+          <span class="sidebar-label">Audit Trail</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content Column -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <!-- Top Header Bar -->
+      <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200/80">
+        <div class="px-3 sm:px-5 lg:px-6 h-16 flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <button id="openSidebarBtn" class="lg:hidden p-2 rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-50" title="Open Menu">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+            </button>
+            <button id="collapseSidebarBtn" class="hidden lg:inline-flex p-2 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition" title="Toggle Sidebar Rail">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h10M4 18h16"/></svg>
+            </button>
+
+            <div class="flex items-center gap-1.5 min-w-0">
+              <select id="reqSelector" class="bg-slate-100 hover:bg-slate-200/70 border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs sm:text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500 max-w-[180px] sm:max-w-[290px] truncate transition"></select>
+              <button id="newReqBtn" class="px-2.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shadow-sm transition whitespace-nowrap">+ New</button>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <!-- Role Switcher -->
+            <div class="hidden md:flex items-center gap-1.5 bg-slate-100 border border-slate-200 rounded-xl px-2.5 py-1">
+              <span class="text-[11px] font-semibold text-slate-500">Role:</span>
+              <select id="roleSelector" class="bg-transparent text-xs font-bold text-slate-800 focus:outline-none cursor-pointer">
+                <option value="All">All Roles / Admin</option>
+                <option value="Requester">Requester</option>
+                <option value="Procurement Officer">Procurement Officer</option>
+                <option value="Technical Evaluator">Technical Evaluator</option>
+                <option value="Finance / Approver">Finance / Approver</option>
+              </select>
+              <span id="roleInboxBadge" class="px-1.5 py-0.5 rounded-full bg-indigo-600 text-white text-[10px] font-bold">0</span>
+            </div>
+
+            <!-- Export / Print Pack Dropdown -->
+            <div class="relative">
+              <button id="printMenuBtn" class="px-2.5 sm:px-3 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 flex items-center gap-1.5 transition">
+                <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+                <span class="hidden sm:inline">Print Pack</span>
+              </button>
+              <div id="printMenu" class="hidden absolute right-0 mt-2 w-56 rounded-2xl bg-white border border-slate-200 shadow-xl py-1.5 z-50 text-xs">
+                <button data-artifact="rfq" class="w-full text-left px-3.5 py-2 hover:bg-indigo-50 font-medium text-slate-700">RFQ Pack (Fn 3)</button>
+                <button data-artifact="comparative" class="w-full text-left px-3.5 py-2 hover:bg-indigo-50 font-medium text-slate-700">Comparative Statement (Fn 5)</button>
+                <button data-artifact="po" class="w-full text-left px-3.5 py-2 hover:bg-indigo-50 font-medium text-slate-700">Purchase Order (Fn 7)</button>
+                <button data-artifact="grn" class="w-full text-left px-3.5 py-2 hover:bg-indigo-50 font-medium text-slate-700">Goods Receipt Note (Fn 10)</button>
+                <button data-artifact="audit" class="w-full text-left px-3.5 py-2 hover:bg-indigo-50 font-medium text-slate-700">Final Audit Pack (Fn 12)</button>
+              </div>
+            </div>
+
+            <button id="openAuditBtn" class="px-2.5 sm:px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold flex items-center gap-1.5 transition">
+              <span class="hidden sm:inline">Audit</span>
+              <span id="auditBadge" class="px-1.5 py-0.5 rounded-md bg-white/15 text-[10px] font-mono">0</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Grouped Phase Top Stepper Bar -->
+        <div class="px-3 sm:px-5 lg:px-6 py-2 border-t border-slate-200/80 bg-white overflow-x-auto no-scrollbar">
+          <div id="pipelineStrip" class="flex items-center gap-3 min-w-max"></div>
+        </div>
+
+        <!-- Persistent Procurement Context Strip -->
+        <div id="contextStrip" class="px-3 sm:px-5 lg:px-6 py-2 border-t border-slate-100 bg-slate-50/90 flex flex-wrap items-center justify-between gap-2 text-xs"></div>
+      </header>
+
+      <!-- Workspace -->
+      <main id="workspace" class="flex-1 p-4 sm:p-6 lg:p-7 max-w-[1440px] w-full mx-auto fade-in"></main>
+    </div>
+  </div>
+
+  <!-- Slide-Over Audit Trail Drawer -->
+  <div id="auditModal" class="fixed inset-0 z-50 hidden items-center justify-end bg-slate-900/50 backdrop-blur-sm">
+    <div class="bg-white h-full w-full max-w-lg shadow-2xl flex flex-col border-l border-slate-200">
+      <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+        <div>
+          <h3 class="font-bold text-slate-900">Slide-Over Audit Trail</h3>
+          <p class="text-xs text-slate-500">Live chronological log across all procurements and roles.</p>
+        </div>
+        <button id="closeAuditBtn" class="p-2 rounded-xl hover:bg-slate-200/70 text-slate-500">✕</button>
+      </div>
+      <div id="auditList" class="flex-1 overflow-y-auto p-5 space-y-2.5"></div>
+    </div>
+  </div>
+
+  <!-- Printable Artifact Modal -->
+  <div id="printModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-3xl max-h-[90vh] flex flex-col overflow-hidden border border-slate-200">
+      <div class="no-print px-5 py-3.5 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+        <span id="printModalTitle" class="font-bold text-slate-900 text-sm">Document Preview</span>
+        <div class="flex items-center gap-2">
+          <button id="printDocBtn" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold">Print / Save PDF</button>
+          <button id="closePrintBtn" class="p-1.5 rounded-lg hover:bg-slate-200 text-slate-500">✕</button>
+        </div>
+      </div>
+      <div id="printModalContent" class="p-6 overflow-y-auto text-sm text-slate-800 space-y-4"></div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm pointer-events-none"></div>
+
+  <script>
+    const STORAGE_KEY = 'procureai_commercial_saas_v3';
+
+    const STAGES = [
+      { id: 0, name: 'Executive Overview', short: 'Overview', role: 'All', icon: '<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 5a1 1 0 011-1h4a1 1 0 011 1v5a1 1 0 01-1 1H5a1 1 0 01-1-1V5zM14 5a1 1 0 011-1h4a1 1 0 011 1v2a1 1 0 01-1 1h-4a1 1 0 01-1-1V5zM4 15a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1H5a1 1 0 01-1-1v-4zM14 11a1 1 0 011-1h4a1 1 0 011 1v8a1 1 0 01-1 1h-4a1 1 0 01-1-1v-8z"/></svg>' },
+      { id: 1, name: 'Identification of Need', short: 'Need ID', role: 'Requester', icon: '<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2"/></svg>' },
+      { id: 2, name: 'Description & Specification', short: 'Spec & AI', role: 'Technical Evaluator', icon: '<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"/></svg>' },
+      { id: 3, name: 'Supplier Selection & RFQ', short: 'RFQ', role: 'Procurement Officer', icon: '<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857"/></svg>' },
+      { id: 4, name: 'Quotation Management', short: 'Quotes', role: 'Procurement Officer', icon: '<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414"/></svg>' },
+      { id: 5, name: 'Evaluation', short: 'Evaluate', role: 'Technical Evaluator', icon: '<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10"/></svg>' },
+      { id: 6, name: 'Negotiation', short: 'Negotiate', role: 'Procurement Officer', icon: '<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72"/></svg>' },
+      { id: 7, name: 'Award & PO', short: 'Award', role: 'Finance / Approver', icon: '<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>' },
+      { id: 8, name: 'Order Management', short: 'Order', role: 'Procurement Officer', icon: '<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>' },
+      { id: 9, name: 'Delivery & Inspection', short: 'Inspect', role: 'Technical Evaluator', icon: '<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04"/></svg>' },
+      { id: 10, name: 'Goods Receipt', short: 'GRN', role: 'Requester', icon: '<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10"/></svg>' },
+      { id: 11, name: 'Invoice', short: 'Invoice', role: 'Finance / Approver', icon: '<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 14l6-6m-5.5.5h.01m4.99 5h.01M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16"/></svg>' },
+      { id: 12, name: 'Payment', short: 'Payment', role: 'Finance / Approver', icon: '<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/></svg>' }
+    ];
+
+    const SUPPLIER_DB = [
+      { name: 'Apex Industrial Supply', category: 'IT & Hardware', rating: '4.8', location: 'Mombasa' },
+      { name: 'GlobalTech Systems', category: 'IT & Hardware', rating: '4.9', location: 'Nairobi' },
+      { name: 'Meridian Logistics', category: 'Logistics & Fleet', rating: '4.6', location: 'Mombasa' },
+      { name: 'EastAfrica PowerTech', category: 'Energy & Solar', rating: '4.7', location: 'Kisumu' },
+      { name: 'Horizon Lift & Equip', category: 'Warehouse Fleet', rating: '4.5', location: 'Nairobi' }
+    ];
+
+    const uid = (p = 'ID') => `${p}-${Math.random().toString(36).slice(2, 7).toUpperCase()}`;
+    const nowIso = () => new Date().toISOString();
+    const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    const money = (n, cur = 'USD') => new Intl.NumberFormat('en-US', { style: 'currency', currency: cur, maximumFractionDigits: 0 }).format(Number(n) || 0);
+    const fmtDate = (iso) => {
+      if (!iso) return '—';
+      try { return new Date(iso).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' }); } catch { return iso; }
+    };
+
+    function createBlankReq(ref = '') {
+      return {
+        id: uid('REQ'), referenceNumber: ref, currency: 'USD', activeTab: 0,
+        fn1: { requesterName: '', requesterEmail: '', department: 'Operations', title: 'New Procurement Record', description: '', quantity: 1, estimatedBudget: 0, requiredDate: '', deliveryLocation: '', justification: '', attachments: [], status: 'Draft', reviewerNotes: '' },
+        fn2: { detailedSpec: '', category: 'IT & Hardware', items: [{ id: uid('ITM'), name: '', quantity: 1, unit: 'units' }], technicalReq: '', qualityReq: '', standards: '', warranty: '', deliveryReq: '', attachments: [], aiReview: null, status: 'Pending' },
+        fn3: { searchQuery: '', selectedSuppliers: ['Apex Industrial Supply', 'GlobalTech Systems'], rfqNumber: '', deadline: '', criteria: 'Technical 40% • Financial 40% • Compliance 20%', sent: false, responses: [{ supplier: 'Apex Industrial Supply', status: 'Awaiting' }, { supplier: 'GlobalTech Systems', status: 'Awaiting' }], status: 'Pending' },
+        fn4: { pasteData: '', fileName: '', quotes: [{ id: uid('QT'), supplier: 'Apex Industrial Supply', price: 0, deliveryDays: 14, warranty: '12 months', compliance: 'Compliant' }, { id: uid('QT'), supplier: 'GlobalTech Systems', price: 0, deliveryDays: 10, warranty: '24 months', compliance: 'Compliant' }], status: 'Pending' },
+        fn5: { techWeight: 40, compWeight: 20, finWeight: 40, techScore: 85, compScore: 90, finScore: 82, exceptions: 'None identified', reportSummary: '', approved: false, status: 'Pending' },
+        fn6: { selectedSupplier: 'GlobalTech Systems', brief: '', notes: '', originalPrice: 0, revisedPrice: 0, outcome: 'In Progress', submitted: false, status: 'Pending' },
+        fn7: { recommendation: '', approved: false, notified: false, contractId: '', poNumber: '', poQty: 1, poUnitPrice: 0, status: 'Pending' },
+        fn8: { acknowledged: false, orderStatus: 'Awaiting Acknowledgement', expectedDelivery: '', expeditingNote: '', commLog: '', dispatched: false, status: 'Pending' },
+        fn9: { deliveryRecord: '', deliveryNote: '', qtyReceived: 0, inspectionNotes: '', qualityCheck: 'Pass', specCheck: 'Pass', decision: 'Pending', returnNote: '', replacementStatus: 'None', creditNote: '', status: 'Pending' },
+        fn10: { grnNumber: '', inventoryUpdated: false, procStatus: 'Receiving', closed: false, status: 'Pending' },
+        fn11: { pasteData: '', fileName: '', invoiceNumber: '', supplierName: '', poMatch: true, grnMatch: true, supplierMatch: true, invoiceQty: 0, subtotal: 0, taxRate: 16, discrepancy: 'None', status: 'Pending' },
+        fn12: { threeWayMatch: false, resolutionNote: 'Pending verification', paymentStatus: 'Unpaid', completed: false, archived: false, status: 'Pending' }
+      };
+    }
+
+    function createSeedState() {
+      const r1 = createBlankReq('PR-2026-001');
+      r1.fn1 = { requesterName: 'Amina Hassan', requesterEmail: 'amina@procureai.io', department: 'IT Infrastructure', title: 'IT Hardware Upgrade', description: 'Dual-socket 2U rack servers and 10GbE network switches for Mombasa Port hub.', quantity: 6, estimatedBudget: 48000, requiredDate: '2026-02-20', deliveryLocation: 'Mombasa Port Annex, Bay 4', justification: 'Existing cluster reached 92% capacity.', attachments: [{ name: 'it-capacity-q1.pdf', size: '1.2 MB' }], status: 'Approved', reviewerNotes: 'Approved within CapEx.' };
+      r1.fn2.detailedSpec = '2U rack servers, 256GB ECC DDR5, dual 1100W PSU.'; r1.fn2.technicalReq = 'IPMI 2.0, TPM 2.0'; r1.fn2.qualityReq = '72hr burn-in cert'; r1.fn2.standards = 'ISO 9001'; r1.fn2.warranty = '36 months'; r1.fn2.deliveryReq = 'DDP Mombasa Port'; r1.fn2.status = 'Approved';
+      r1.fn3.rfqNumber = 'RFQ-2026-101'; r1.fn3.deadline = '2026-01-18'; r1.fn3.sent = true; r1.fn3.status = 'Completed';
+      r1.fn4.quotes = [
+        { id: uid('QT'), supplier: 'Apex Industrial Supply', price: 46500, deliveryDays: 14, warranty: '24 months', compliance: 'Compliant' },
+        { id: uid('QT'), supplier: 'GlobalTech Systems', price: 44800, deliveryDays: 10, warranty: '36 months', compliance: 'Compliant' },
+        { id: uid('QT'), supplier: 'BudgetNet Imports', price: 29000, deliveryDays: 28, warranty: '6 months', compliance: 'Partial' }
+      ];
+      r1.fn4.status = 'Completed';
+      r1.fn5.approved = true; r1.fn5.status = 'Approved';
+      r1.fn6.originalPrice = 44800; r1.fn6.revisedPrice = 42600; r1.fn6.brief = 'Target 5% discount for 3-year support.'; r1.fn6.outcome = 'Saved $2,200'; r1.fn6.status = 'Completed';
+      r1.fn7.contractId = 'CTR-2026-88'; r1.fn7.poNumber = 'PO-2026-410'; r1.fn7.poQty = 6; r1.fn7.poUnitPrice = 7100; r1.fn7.status = 'Approved';
+      r1.fn8.orderStatus = 'Dispatched'; r1.fn8.expectedDelivery = '2026-02-18'; r1.fn8.status = 'Completed';
+      r1.fn9.deliveryNote = 'DN-7741'; r1.fn9.qtyReceived = 6; r1.fn9.decision = 'Accepted'; r1.fn9.status = 'Completed';
+      r1.fn10.grnNumber = 'GRN-2026-205'; r1.fn10.procStatus = 'Received'; r1.fn10.inventoryUpdated = true; r1.fn10.status = 'Completed';
+      r1.fn11.invoiceNumber = 'INV-2026-991'; r1.fn11.supplierName = 'GlobalTech Systems'; r1.fn11.invoiceQty = 6; r1.fn11.subtotal = 44100; r1.fn11.taxRate = 16; r1.fn11.status = 'In Review';
+
+      const r2 = createBlankReq('PR-2026-002');
+      r2.fn1 = { requesterName: 'David Ochieng', requesterEmail: 'david@procureai.io', department: 'Logistics', title: 'Warehouse Forklift Fleet', description: 'Electric 3-ton forklifts for cold-storage loading bays.', quantity: 4, estimatedBudget: 120000, requiredDate: '2026-03-15', deliveryLocation: 'Mombasa Central Depot', justification: 'Replace aging diesel units and cut emissions.', attachments: [], status: 'Approved', reviewerNotes: 'Priority safety upgrade.' };
+      r2.fn2.category = 'Logistics & Fleet'; r2.fn2.status = 'In Review';
+      r2.fn7.poQty = 4; r2.fn7.poUnitPrice = 29000; r2.fn9.qtyReceived = 3; r2.fn11.invoiceQty = 4; r2.fn11.subtotal = 116000;
+
+      const r3 = createBlankReq('PR-2026-003');
+      r3.currency = 'KES';
+      r3.fn1 = { requesterName: 'Grace Mwangi', requesterEmail: 'grace@procureai.io', department: 'Facilities', title: 'Solar Backup System', description: '50kW hybrid solar inverter and lithium battery bank.', quantity: 1, estimatedBudget: 6500000, requiredDate: '2026-04-01', deliveryLocation: 'HQ Campus, Island', justification: 'Eliminate grid outage disruptions.', attachments: [], status: 'Submitted', reviewerNotes: '' };
+
+      return {
+        activeReqId: r1.id, activeRole: 'All', sidebarCollapsed: false,
+        requisitions: [r1, r2, r3],
+        auditLog: [
+          { id: uid('AUD'), ref: 'PR-2026-001', stage: 'Fn 11', role: 'Finance / Approver', event: 'Invoice INV-2026-991 uploaded (variance check pending)', at: nowIso() },
+          { id: uid('AUD'), ref: 'PR-2026-002', stage: 'Fn 01', role: 'Finance / Approver', event: 'Approved Warehouse Forklift Fleet', at: nowIso() },
+          { id: uid('AUD'), ref: 'PR-2026-003', stage: 'Fn 01', role: 'Requester', event: 'Submitted Solar Backup System for approval', at: nowIso() }
+        ]
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return createSeedState();
+        const p = JSON.parse(raw);
+        return p && p.requisitions && p.requisitions.length ? p : createSeedState();
+      } catch { return createSeedState(); }
+    }
+
+    let state = loadState();
+    const saveState = () => { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) { console.error(e); } };
+    const getReq = () => state.requisitions.find(r => r.id === state.activeReqId) || state.requisitions[0];
+
+    function logAudit(req, stage, event) {
+      state.auditLog.unshift({ id: uid('AUD'), ref: req.referenceNumber || 'DRAFT', stage, role: state.activeRole, event, at: nowIso() });
+      if (state.auditLog.length > 250) state.auditLog.length = 250;
+    }
+
+    function toast(msg, type = 'success') {
+      const box = document.getElementById('toastContainer');
+      const cls = { success: 'bg-slate-900 text-white border-emerald-500', info: 'bg-indigo-700 text-white border-indigo-400', warn: 'bg-amber-600 text-white border-amber-300' }[type] || 'bg-slate-900 text-white';
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto px-4 py-3 rounded-xl border-l-4 shadow-xl text-xs font-semibold fade-in ${cls}`;
+      el.textContent = msg;
+      box.appendChild(el);
+      setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 220); }, 2800);
+    }
+
+    function isStageDone(req, id) {
+      if (id === 0) return false;
+      const st = req[`fn${id}`]?.status || '';
+      return ['Approved', 'Completed', 'Paid', 'Archived'].includes(st);
+    }
+
+    function getStageBadge(req, id) {
+      const st = req[`fn${id}`]?.status || 'Pending';
+      if (['Approved', 'Completed', 'Paid', 'Archived'].includes(st)) return { text: st, pill: 'bg-emerald-50 text-emerald-700 border-emerald-200' };
+      if (['In Review', 'Submitted', 'Returned'].includes(st)) return { text: st, pill: 'bg-amber-50 text-amber-700 border-amber-200' };
+      return { text: st, pill: 'bg-slate-100 text-slate-600 border-slate-200' };
+    }
+
+    function calcProgress(req) {
+      let done = 0;
+      for (let i = 1; i <= 12; i++) if (isStageDone(req, i)) done++;
+      return { done, pct: Math.round((done / 12) * 100) };
+    }
+
+    function calcThreeWay(req) {
+      const poQty = Number(req.fn7.poQty) || Number(req.fn1.quantity) || 0;
+      const poUnit = Number(req.fn7.poUnitPrice) || (poQty ? (Number(req.fn6.revisedPrice) || Number(req.fn1.estimatedBudget) || 0) / poQty : 0);
+      const poTotal = poQty * poUnit;
+      const grnQty = Number(req.fn9.qtyReceived) || 0;
+      const invQty = Number(req.fn11.invoiceQty) || 0;
+      const invTotal = Number(req.fn11.subtotal) || 0;
+      const priceVarPct = poTotal > 0 ? ((invTotal - poTotal) / poTotal) * 100 : 0;
+      const shortDelivery = grnQty < poQty;
+      const priceFlag = Math.abs(priceVarPct) > 2;
+      const hasVariance = shortDelivery || priceFlag;
+      return { poQty, poUnit, poTotal, grnQty, invQty, invTotal, priceVarPct, shortDelivery, priceFlag, hasVariance };
+    }
+
+    function getRolePendingCount() {
+      let count = 0;
+      state.requisitions.forEach(r => {
+        STAGES.filter(s => s.id > 0).forEach(s => {
+          if (!isStageDone(r, s.id) && (state.activeRole === 'All' || s.role === state.activeRole)) count++;
+        });
+      });
+      return count;
+    }
+
+    function renderAll() {
+      const req = getReq();
+      const prog = calcProgress(req);
+
+      // Sidebar collapse state
+      const sb = document.getElementById('sidebar');
+      sb.classList.toggle('w-72', !state.sidebarCollapsed);
+      sb.classList.toggle('w-20', state.sidebarCollapsed);
+      document.querySelectorAll('.sidebar-label').forEach(el => el.classList.toggle('hidden', state.sidebarCollapsed));
+
+      // Header Controls
+      document.getElementById('reqSelector').innerHTML = state.requisitions.map(r =>
+        `<option value="${r.id}" ${r.id === req.id ? 'selected' : ''}>${esc(r.referenceNumber || 'DRAFT')} — ${esc(r.fn1.title)}</option>`
+      ).join('');
+      document.getElementById('roleSelector').value = state.activeRole;
+      document.getElementById('roleInboxBadge').textContent = getRolePendingCount();
+      document.getElementById('auditBadge').textContent = state.auditLog.length;
+
+      // Sidebar Navigation
+      document.getElementById('sidebarNav').innerHTML = STAGES.map(s => {
+        const active = req.activeTab === s.id;
+        const done = s.id > 0 && isStageDone(req, s.id);
+        return `
+          <button data-tab="${s.id}" title="${esc(s.name)}" class="w-full flex items-center ${state.sidebarCollapsed ? 'justify-center px-2' : 'justify-between px-4'} py-3 text-left transition border-l-4 ${
+            active ? 'bg-indigo-600/20 text-indigo-300 border-indigo-500' : 'border-transparent text-slate-300 hover:bg-slate-800/70 hover:text-white'
+          }">
+            <div class="flex items-center gap-3 ${state.sidebarCollapsed ? '' : 'flex-1 min-w-0'}">
+              ${s.id > 0
+                ? `<span class="shrink-0 w-7 h-7 rounded-lg text-[11px] font-mono font-bold flex items-center justify-center ${active ? 'bg-indigo-500 text-white' : done ? 'bg-emerald-500/20 text-emerald-300' : 'bg-slate-800 text-slate-400'}">${String(s.id).padStart(2,'0')}</span>`
+                : `<span class="shrink-0 w-7 h-7 rounded-lg flex items-center justify-center ${active ? 'bg-indigo-500 text-white' : 'bg-slate-800 text-slate-300'}">${s.icon}</span>`
+              }
+              ${state.sidebarCollapsed ? '' : `<span class="text-[13px] font-medium whitespace-normal leading-snug">${s.id > 0 ? `${String(s.id).padStart(2,'0')}. ` : ''}${esc(s.name)}</span>`}
+            </div>
+            ${!state.sidebarCollapsed && s.id > 0 ? (done ? `<span class="shrink-0 w-5 h-5 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-[10px] font-bold">✓</span>` : `<span class="shrink-0 w-2 h-2 rounded-full bg-slate-600"></span>`) : ''}
+          </button>
+        `;
+      }).join('');
+      document.querySelectorAll('#sidebarNav [data-tab]').forEach(b => b.addEventListener('click', () => { req.activeTab = Number(b.dataset.tab); closeSidebar(); saveState(); renderAll(); }));
+
+      // Grouped Phase Top Stepper
+      const PHASES = [
+        { label: 'Initiation', ids: [1, 2] },
+        { label: 'Sourcing', ids: [3, 4, 5, 6] },
+        { label: 'Execution', ids: [7, 8, 9, 10] },
+        { label: 'Settlement', ids: [11, 12] }
+      ];
+      const ovBtn = `<button data-ptab="0" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold transition ${req.activeTab === 0 ? 'bg-indigo-600 text-white shadow-sm' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}">Overview</button>`;
+      const groups = PHASES.map(p => {
+        const btns = p.ids.map(id => {
+          const s = STAGES.find(st => st.id === id);
+          const active = req.activeTab === id;
+          const done = isStageDone(req, id);
+          return `<button data-ptab="${id}" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1 ${
+            active ? 'bg-indigo-600 text-white shadow-sm' : done ? 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100' : 'bg-slate-100 text-slate-600 hover:bg-slate-200 hover:text-slate-900'
+          }"><span class="font-mono text-[10px] opacity-75">${String(id).padStart(2,'0')}</span><span>${esc(s.short)}</span>${done ? '<span class="text-[10px]">✓</span>' : ''}</button>`;
+        }).join('');
+        return `<div class="flex items-center gap-1.5 pl-3 border-l border-slate-200"><span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">${p.label}</span><div class="flex items-center gap-1">${btns}</div></div>`;
+      }).join('');
+      document.getElementById('pipelineStrip').innerHTML = ovBtn + groups;
+      document.querySelectorAll('#pipelineStrip [data-ptab]').forEach(b => b.addEventListener('click', () => { req.activeTab = Number(b.dataset.ptab); saveState(); renderAll(); }));
+
+      // Persistent Context Strip
+      const badge = getStageBadge(req, 1);
+      document.getElementById('contextStrip').innerHTML = `
+        <div class="flex flex-wrap items-center gap-x-4 gap-y-1">
+          <span class="font-mono font-bold text-indigo-700 bg-indigo-50 border border-indigo-200 px-2 py-0.5 rounded-md">${esc(req.referenceNumber || 'DRAFT')}</span>
+          <span class="font-bold text-slate-900">${esc(req.fn1.title)}</span>
+          <span class="text-slate-500">Dept: <strong class="text-slate-700">${esc(req.fn1.department)}</strong></span>
+          <span class="text-slate-500">Budget: <strong class="text-slate-900">${money(req.fn1.estimatedBudget, req.currency)}</strong></span>
+        </div>
+        <div class="flex items-center gap-3">
+          <div class="flex items-center gap-2">
+            <div class="w-24 h-2 bg-slate-200 rounded-full overflow-hidden"><div class="h-full bg-gradient-to-r from-indigo-500 to-emerald-500" style="width:${prog.pct}%"></div></div>
+            <span class="font-bold text-slate-700">${prog.pct}%</span>
+          </div>
+          <span class="px-2 py-0.5 rounded-full border text-[11px] font-semibold ${badge.pill}">${esc(badge.text)}</span>
+        </div>
+      `;
+
+      // Main Workspace
+      document.getElementById('workspace').innerHTML = req.activeTab === 0 ? renderOverview(req) : renderStageView(req, req.activeTab);
+      bindStageEvents(req, req.activeTab);
+      saveState();
+    }
+
+    function renderOverview(req) {
+      const totalVal = state.requisitions.reduce((sum, r) => sum + (Number(r.fn1.estimatedBudget) || 0), 0);
+      const pendingApprovals = state.requisitions.filter(r => ['Submitted','In Review'].includes(r.fn1.status) || !r.fn5.approved).length;
+      const openVariances = state.requisitions.filter(r => calcThreeWay(r).hasVariance).length;
+
+      return `
+        <div class="space-y-6 fade-in">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+              <div class="text-xs font-semibold text-slate-500">Active Procurements</div>
+              <div class="text-2xl font-extrabold text-slate-900 mt-1">${state.requisitions.length}</div>
+              <div class="text-xs text-emerald-600 font-medium mt-1">All 12 stages unlocked</div>
+            </div>
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+              <div class="text-xs font-semibold text-slate-500">Total Pipeline Value</div>
+              <div class="text-2xl font-extrabold text-indigo-600 mt-1">${money(totalVal, 'USD')}</div>
+              <div class="text-xs text-slate-500 mt-1">Across multi-currency registry</div>
+            </div>
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+              <div class="text-xs font-semibold text-slate-500">Pending Approvals</div>
+              <div class="text-2xl font-extrabold text-amber-600 mt-1">${pendingApprovals}</div>
+              <div class="text-xs text-slate-500 mt-1">Needs human review</div>
+            </div>
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+              <div class="text-xs font-semibold text-slate-500">Open 3-Way Variances</div>
+              <div class="text-2xl font-extrabold ${openVariances ? 'text-rose-600' : 'text-emerald-600'} mt-1">${openVariances}</div>
+              <div class="text-xs text-slate-500 mt-1">Flagged &gt;2% or short delivery</div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+            <!-- Procurement Progress Registry -->
+            <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
+              <h2 class="text-sm font-bold text-slate-900">Procurement Pipeline Registry</h2>
+              <div class="space-y-3">
+                ${state.requisitions.map(r => {
+                  const p = calcProgress(r);
+                  const isActive = r.id === req.id;
+                  return `
+                    <button data-select-req="${r.id}" class="w-full text-left p-3.5 rounded-xl border transition ${isActive ? 'bg-indigo-50/60 border-indigo-300' : 'bg-slate-50/60 border-slate-200 hover:bg-white'}">
+                      <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+                        <div>
+                          <span class="font-mono text-xs font-bold text-indigo-700 mr-2">${esc(r.referenceNumber || 'DRAFT')}</span>
+                          <span class="text-sm font-bold text-slate-900">${esc(r.fn1.title)}</span>
+                        </div>
+                        <span class="text-xs font-bold text-slate-700">${money(r.fn1.estimatedBudget, r.currency)}</span>
+                      </div>
+                      <div class="flex items-center gap-3">
+                        <div class="flex-1 h-2 bg-slate-200 rounded-full overflow-hidden"><div class="h-full bg-indigo-600" style="width:${p.pct}%"></div></div>
+                        <span class="text-xs font-semibold text-slate-600 w-16 text-right">${p.done}/12 (${p.pct}%)</span>
+                      </div>
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+
+            <!-- Role Inbox Queue -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
+              <div class="flex items-center justify-between">
+                <h2 class="text-sm font-bold text-slate-900">Role Inbox Queue</h2>
+                <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700">${esc(state.activeRole)}</span>
+              </div>
+              <div class="space-y-2 max-h-64 overflow-y-auto">
+                ${STAGES.filter(s => s.id > 0 && !isStageDone(req, s.id) && (state.activeRole === 'All' || s.role === state.activeRole)).map(s => `
+                  <button data-open-stage="${s.id}" class="w-full text-left p-2.5 rounded-xl border border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/40 transition flex items-center justify-between">
+                    <span class="text-xs font-semibold text-slate-800">${String(s.id).padStart(2,'0')}. ${esc(s.name)}</span>
+                    <span class="text-[10px] font-mono text-slate-400">Open →</span>
+                  </button>
+                `).join('') || `<div class="text-xs text-emerald-700 bg-emerald-50 p-3 rounded-xl font-medium">All stages for this role are complete ✓</div>`}
+              </div>
+            </div>
+          </div>
+
+          <!-- Quick Jump 12-Step Grid -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3.5">
+            ${STAGES.filter(s => s.id > 0).map(s => {
+              const b = getStageBadge(req, s.id);
+              return `
+                <button data-open-stage="${s.id}" class="text-left bg-white hover:bg-indigo-50/40 rounded-2xl border border-slate-200 hover:border-indigo-300 p-4 shadow-sm transition group">
+                  <div class="flex items-center justify-between mb-2">
+                    <span class="w-8 h-8 rounded-xl bg-slate-100 group-hover:bg-indigo-600 text-slate-600 group-hover:text-white flex items-center justify-center transition">${s.icon}</span>
+                    <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full border ${b.pill}">${esc(b.text)}</span>
+                  </div>
+                  <div class="text-[11px] font-mono text-slate-400">STEP ${String(s.id).padStart(2,'0')} • ${esc(s.role)}</div>
+                  <div class="text-sm font-bold text-slate-900 mt-0.5">${esc(s.name)}</div>
+                </button>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function cardShell(id, title, subtitle, status, bodyHtml, printKey = '') {
+      const badge = getStageBadge(getReq(), id);
+      return `
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden fade-in">
+          <div class="px-6 py-4 border-b border-slate-100 bg-gradient-to-r from-slate-50 to-white flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="px-2.5 py-0.5 rounded-lg bg-[#0F172A] text-white text-xs font-mono font-bold">STEP ${String(id).padStart(2,'0')}</span>
+                <h1 class="text-lg font-bold text-slate-900">${esc(title)}</h1>
+              </div>
+              <p class="text-xs text-slate-500 mt-1">${esc(subtitle)}</p>
+            </div>
+            <div class="flex items-center gap-2">
+              ${printKey ? `<button data-print="${printKey}" class="px-3 py-1.5 rounded-lg border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold">Print Artifact</button>` : ''}
+              <span class="px-3 py-1 rounded-full border text-xs font-semibold ${badge.pill}">${esc(status)}</span>
+            </div>
+          </div>
+          <div class="p-6 space-y-5">${bodyHtml}</div>
+          <div class="px-6 py-3.5 bg-slate-50 border-t border-slate-100 flex items-center justify-between">
+            <button data-nav="${id - 1}" class="px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-100 text-xs font-semibold text-slate-700">← Previous</button>
+            <button data-nav="${id < 12 ? id + 1 : 0}" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold">${id < 12 ? `Next: Step ${String(id+1).padStart(2,'0')} →` : 'Back to Overview →'}</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderStageView(req, id) {
+      if (id === 1) {
+        const d = req.fn1;
+        return cardShell(1, 'Identification of Need', 'Requester details, department, budget, justification, supporting documents, approval workflow, and reference number.', d.status, `
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div><label class="label-text">Requester Name</label><input id="f1_name" class="input-field" value="${esc(d.requesterName)}" /></div>
+            <div><label class="label-text">Requester Email</label><input id="f1_email" type="email" class="input-field" value="${esc(d.requesterEmail)}" /></div>
+            <div><label class="label-text">Department</label><select id="f1_dept" class="input-field">${['Operations','IT Infrastructure','Logistics','Facilities','Engineering','Finance'].map(x => `<option ${d.department===x?'selected':''}>${x}</option>`).join('')}</select></div>
+            <div class="md:col-span-2"><label class="label-text">Procurement Title</label><input id="f1_title" class="input-field" value="${esc(d.title)}" /></div>
+            <div><label class="label-text">Currency</label><select id="f1_cur" class="input-field"><option ${req.currency==='USD'?'selected':''}>USD</option><option ${req.currency==='KES'?'selected':''}>KES</option><option ${req.currency==='EUR'?'selected':''}>EUR</option></select></div>
+            <div class="md:col-span-3"><label class="label-text">Description of Need</label><textarea id="f1_desc" rows="2" class="input-field">${esc(d.description)}</textarea></div>
+            <div><label class="label-text">Quantity</label><input id="f1_qty" type="number" class="input-field" value="${d.quantity}" /></div>
+            <div><label class="label-text">Estimated Budget</label><input id="f1_budget" type="number" class="input-field" value="${d.estimatedBudget}" /></div>
+            <div><label class="label-text">Required Delivery Date</label><input id="f1_date" type="date" class="input-field" value="${esc(d.requiredDate)}" /></div>
+            <div class="md:col-span-2"><label class="label-text">Delivery Location</label><input id="f1_loc" class="input-field" value="${esc(d.deliveryLocation)}" /></div>
+            <div><label class="label-text">Supporting Docs</label><label class="block w-full text-center cursor-pointer px-3 py-2 rounded-xl border border-dashed border-slate-300 bg-slate-50 hover:bg-slate-100 text-xs font-semibold">${d.attachments.length ? `${d.attachments.length} file(s) attached` : 'Attach File(s)'}<input id="f1_file" type="file" multiple class="hidden" /></label></div>
+            <div class="md:col-span-3"><label class="label-text">Justification</label><textarea id="f1_just" rows="2" class="input-field">${esc(d.justification)}</textarea></div>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button id="f1_save" class="px-4 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold">Save Draft</button>
+            <button id="f1_submit" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-semibold">Submit for Approval</button>
+            <button id="f1_approve" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-semibold">Approve &amp; Generate Ref</button>
+            <button id="f1_return" class="px-4 py-2 rounded-xl bg-amber-500 text-white text-xs font-semibold">Return</button>
+            <button id="f1_reject" class="px-4 py-2 rounded-xl bg-rose-600 text-white text-xs font-semibold">Reject</button>
+          </div>
+        `);
+      }
+
+      if (id === 2) {
+        const d = req.fn2;
+        return cardShell(2, 'Description & Specification', 'Detailed specs, dynamic line items, standards, warranty, delivery terms, and real-time AI Risk Flagging.', d.status, `
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="md:col-span-2"><label class="label-text">Detailed Specification</label><textarea id="f2_spec" rows="2" class="input-field">${esc(d.detailedSpec)}</textarea></div>
+            <div><label class="label-text">Category</label><input id="f2_cat" class="input-field" value="${esc(d.category)}" /></div>
+            <div><label class="label-text">Standards / Certifications</label><input id="f2_std" class="input-field" value="${esc(d.standards)}" placeholder="e.g., ISO 9001" /></div>
+            <div><label class="label-text">Technical Requirements</label><input id="f2_tech" class="input-field" value="${esc(d.technicalReq)}" /></div>
+            <div><label class="label-text">Quality Requirements</label><input id="f2_qual" class="input-field" value="${esc(d.qualityReq)}" /></div>
+            <div><label class="label-text">Warranty</label><input id="f2_war" class="input-field" value="${esc(d.warranty)}" placeholder="e.g., 24 months" /></div>
+            <div><label class="label-text">Delivery Terms / Incoterms</label><input id="f2_del" class="input-field" value="${esc(d.deliveryReq)}" placeholder="e.g., DDP Mombasa" /></div>
+          </div>
+          <div class="rounded-2xl border border-indigo-200 bg-indigo-50/50 p-4 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div><div class="text-sm font-bold text-indigo-950">AI Review &amp; Risk Flagging</div><div class="text-xs text-indigo-700">Scans Warranty, Standards, Incoterms, and Technical Specs with one-click fixes.</div></div>
+              <div class="flex gap-2">
+                <button id="f2_fix" class="px-3 py-1.5 rounded-lg bg-white border border-indigo-300 text-indigo-700 text-xs font-semibold">Auto-Fill Suggestions</button>
+                <button id="f2_ai" class="px-3 py-1.5 rounded-lg bg-indigo-600 text-white text-xs font-semibold">Run AI Review</button>
+              </div>
+            </div>
+            ${d.aiReview ? `<div class="bg-white p-3 rounded-xl border border-indigo-200 text-xs"><strong>Completeness Score: ${d.aiReview.score}/100</strong> — ${esc(d.aiReview.msg)}</div>` : ''}
+          </div>
+          <div class="flex gap-2">
+            <button id="f2_save" class="px-4 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold">Save Specification</button>
+            <button id="f2_approve" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-semibold">Approve Specification</button>
+          </div>
+        `);
+      }
+
+      if (id === 3) {
+        const d = req.fn3;
+        const filtered = SUPPLIER_DB.filter(s => s.name.toLowerCase().includes((d.searchQuery || '').toLowerCase()) || s.category.toLowerCase().includes((d.searchQuery || '').toLowerCase()));
+        return cardShell(3, 'Supplier Selection & RFQ', 'Search supplier database, shortlist vendors, configure RFQ deadline & criteria, and print RFQ Pack.', d.status, `
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div><label class="label-text">Search Supplier Database</label><input id="f3_search" class="input-field" value="${esc(d.searchQuery)}" placeholder="Search..." /></div>
+            <div><label class="label-text">Quotation Deadline</label><input id="f3_dead" type="date" class="input-field" value="${esc(d.deadline)}" /></div>
+            <div><label class="label-text">RFQ Reference</label><input id="f3_ref" class="input-field font-mono" value="${esc(d.rfqNumber)}" placeholder="RFQ-2026-XXX" /></div>
+            <div class="md:col-span-3"><label class="label-text">Evaluation Criteria</label><input id="f3_crit" class="input-field" value="${esc(d.criteria)}" /></div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            ${filtered.map(s => {
+              const sel = d.selectedSuppliers.includes(s.name);
+              return `<button data-sup="${esc(s.name)}" class="text-left p-3.5 rounded-xl border transition ${sel ? 'bg-indigo-50 border-indigo-400' : 'bg-white border-slate-200 hover:border-slate-300'}"><div class="flex justify-between font-bold text-xs"><span>${esc(s.name)}</span><span class="${sel?'text-indigo-600':'text-slate-400'}">${sel?'Selected ✓':'+ Select'}</span></div><div class="text-[11px] text-slate-500 mt-1">${esc(s.category)} • ${esc(s.location)} • ★ ${s.rating}</div></button>`;
+            }).join('')}
+          </div>
+          <div class="flex gap-2">
+            <button id="f3_send" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-semibold">Send RFQ &amp; Track Responses</button>
+          </div>
+        `, 'rfq');
+      }
+
+      if (id === 4) {
+        const d = req.fn4;
+        return cardShell(4, 'Quotation Management', 'Upload or paste CSV/text quotation data and run AI Extraction into the comparison matrix.', d.status, `
+          <div class="p-4 rounded-2xl border border-dashed border-indigo-300 bg-indigo-50/40 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-xs font-bold text-indigo-950">CSV / Text Paste Dropzone (format: Supplier, Price, DeliveryDays, Warranty, Compliance)</span>
+              <div class="flex gap-2">
+                <label class="cursor-pointer px-3 py-1.5 rounded-lg bg-white border border-slate-300 text-xs font-semibold">Upload File<input id="f4_file" type="file" class="hidden" /></label>
+                <button id="f4_ai" class="px-3 py-1.5 rounded-lg bg-indigo-600 text-white text-xs font-semibold">AI Extract Quotation Data</button>
+              </div>
+            </div>
+            <textarea id="f4_paste" rows="2" class="input-field text-xs font-mono" placeholder="e.g. Horizon Supply, 41500, 12, 24 months, Compliant">${esc(d.pasteData)}</textarea>
+          </div>
+          <div class="overflow-x-auto border border-slate-200 rounded-2xl">
+            <table class="w-full text-xs text-left">
+              <thead class="bg-slate-50 text-slate-600 font-semibold border-b border-slate-200">
+                <tr><th class="p-3">Supplier</th><th class="p-3">Price (${esc(req.currency)})</th><th class="p-3">Delivery (Days)</th><th class="p-3">Warranty</th><th class="p-3">Compliance</th></tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                ${d.quotes.map((q, i) => `
+                  <tr>
+                    <td class="p-3 font-semibold">${esc(q.supplier)}</td>
+                    <td class="p-3"><input data-qi="${i}" data-qf="price" type="number" class="input-field !py-1 text-xs font-mono" value="${q.price}" /></td>
+                    <td class="p-3"><input data-qi="${i}" data-qf="deliveryDays" type="number" class="input-field !py-1 text-xs" value="${q.deliveryDays}" /></td>
+                    <td class="p-3"><input data-qi="${i}" data-qf="warranty" class="input-field !py-1 text-xs" value="${esc(q.warranty)}" /></td>
+                    <td class="p-3"><select data-qi="${i}" data-qf="compliance" class="input-field !py-1 text-xs"><option ${q.compliance==='Compliant'?'selected':''}>Compliant</option><option ${q.compliance==='Partial'?'selected':''}>Partial</option><option ${q.compliance==='Non-Compliant'?'selected':''}>Non-Compliant</option></select></td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+          <button id="f4_save" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-semibold">Save Quotation Matrix</button>
+        `);
+      }
+
+      if (id === 5) {
+        const d = req.fn5;
+        const total = ((d.techScore * d.techWeight) + (d.compScore * d.compWeight) + (d.finScore * d.finWeight)) / 100;
+        const prices = req.fn4.quotes.map(q => Number(q.price)).filter(n => n > 0);
+        const avg = prices.length ? prices.reduce((a,b) => a+b, 0) / prices.length : 0;
+        const outliers = req.fn4.quotes.filter(q => avg > 0 && q.price > 0 && q.price < avg * 0.8);
+        return cardShell(5, 'Evaluation', 'Weighted scoring matrix, comparative statement, AI Outlier Detection (>20% below avg), and approval.', d.status, `
+          ${outliers.length ? `<div class="p-3.5 rounded-xl bg-amber-50 border border-amber-300 text-amber-900 text-xs font-semibold">⚠️ AI Outlier Flag: Abnormally low bid (&gt;20% below avg ${money(avg, req.currency)}) detected from: ${outliers.map(o => `${esc(o.supplier)} (${money(o.price, req.currency)})`).join(', ')}</div>` : ''}
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="p-4 rounded-2xl border bg-slate-50"><label class="label-text">Technical Score (${d.techWeight}%)</label><input id="f5_tech" type="number" max="100" class="input-field" value="${d.techScore}" /></div>
+            <div class="p-4 rounded-2xl border bg-slate-50"><label class="label-text">Compliance Score (${d.compWeight}%)</label><input id="f5_comp" type="number" max="100" class="input-field" value="${d.compScore}" /></div>
+            <div class="p-4 rounded-2xl border bg-slate-50"><label class="label-text">Financial Score (${d.finWeight}%)</label><input id="f5_fin" type="number" max="100" class="input-field" value="${d.finScore}" /></div>
+          </div>
+          <div class="p-4 rounded-2xl bg-indigo-50 border border-indigo-200 flex items-center justify-between"><span class="text-sm font-bold text-indigo-950">Weighted Composite Score</span><span class="text-2xl font-extrabold text-indigo-700">${total.toFixed(1)} / 100</span></div>
+          <div><label class="label-text">Exceptions &amp; Summary</label><textarea id="f5_rep" rows="2" class="input-field">${esc(d.reportSummary)}</textarea></div>
+          <button id="f5_approve" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-semibold">Approve Evaluation Report</button>
+        `, 'comparative');
+      }
+
+      if (id === 6) {
+        const d = req.fn6;
+        const diff = Math.max(0, (Number(d.originalPrice)||0) - (Number(d.revisedPrice)||0));
+        return cardShell(6, 'Negotiation', 'Generate negotiation brief, record revised quotes, compare original vs revised, and submit recommendation.', d.status, `
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div><label class="label-text">Supplier</label><input id="f6_sup" class="input-field" value="${esc(d.selectedSupplier)}" /></div>
+            <div><label class="label-text">Original Quote</label><input id="f6_orig" type="number" class="input-field font-mono" value="${d.originalPrice}" /></div>
+            <div><label class="label-text">Revised Quote</label><input id="f6_rev" type="number" class="input-field font-mono" value="${d.revisedPrice}" /></div>
+          </div>
+          <div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-sm font-bold text-emerald-800">Negotiated Savings: ${money(diff, req.currency)}</div>
+          <div><label class="label-text">Negotiation Brief</label><textarea id="f6_brief" rows="2" class="input-field">${esc(d.brief)}</textarea></div>
+          <div><label class="label-text">Outcome</label><input id="f6_out" class="input-field" value="${esc(d.outcome)}" /></div>
+          <button id="f6_save" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-semibold">Submit Negotiation</button>
+        `);
+      }
+
+      if (id === 7) {
+        const d = req.fn7;
+        return cardShell(7, 'Award & PO', 'Award recommendation, contract creation, Purchase Order generation, and printable PO.', d.status, `
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div><label class="label-text">Contract ID</label><input id="f7_ctr" class="input-field font-mono" value="${esc(d.contractId)}" placeholder="CTR-2026-XX" /></div>
+            <div><label class="label-text">PO Number</label><input id="f7_po" class="input-field font-mono" value="${esc(d.poNumber)}" placeholder="PO-2026-XX" /></div>
+            <div><label class="label-text">PO Qty</label><input id="f7_qty" type="number" class="input-field" value="${d.poQty}" /></div>
+            <div><label class="label-text">PO Unit Price (${esc(req.currency)})</label><input id="f7_unit" type="number" class="input-field font-mono" value="${d.poUnitPrice}" /></div>
+          </div>
+          <div><label class="label-text">Award Recommendation</label><textarea id="f7_rec" rows="2" class="input-field">${esc(d.recommendation)}</textarea></div>
+          <button id="f7_issue" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-semibold">Approve Award &amp; Issue PO</button>
+        `, 'po');
+      }
+
+      if (id === 8) {
+        const d = req.fn8;
+        return cardShell(8, 'Order Management', 'Track supplier acknowledgement, order status, expediting notes, and dispatch notifications.', d.status, `
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div><label class="label-text">Order Status</label><select id="f8_stat" class="input-field">${['Awaiting Acknowledgement','Acknowledged','In Production','Dispatched','Delayed'].map(x => `<option ${d.orderStatus===x?'selected':''}>${x}</option>`).join('')}</select></div>
+            <div><label class="label-text">Expected Delivery</label><input id="f8_exp" type="date" class="input-field" value="${esc(d.expectedDelivery)}" /></div>
+            <div class="md:col-span-2"><label class="label-text">Expediting &amp; Communication Log</label><textarea id="f8_note" rows="2" class="input-field">${esc(d.expeditingNote)}</textarea></div>
+          </div>
+          <button id="f8_save" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-semibold">Update Order Status</button>
+        `);
+      }
+
+      if (id === 9) {
+        const d = req.fn9;
+        return cardShell(9, 'Delivery & Inspection', 'Record delivery notes, quantities received, quality/spec checks, returns, replacements, and credit notes.', d.status, `
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div><label class="label-text">Delivery Note #</label><input id="f9_dn" class="input-field font-mono" value="${esc(d.deliveryNote)}" /></div>
+            <div><label class="label-text">Quantity Received</label><input id="f9_qty" type="number" class="input-field" value="${d.qtyReceived}" /></div>
+            <div><label class="label-text">Credit Note</label><input id="f9_cn" class="input-field font-mono" value="${esc(d.creditNote)}" placeholder="CN-XXXX" /></div>
+            <div><label class="label-text">Quality Check</label><select id="f9_qc" class="input-field"><option ${d.qualityCheck==='Pass'?'selected':''}>Pass</option><option ${d.qualityCheck==='Fail'?'selected':''}>Fail</option></select></div>
+            <div><label class="label-text">Spec Check</label><select id="f9_sc" class="input-field"><option ${d.specCheck==='Pass'?'selected':''}>Pass</option><option ${d.specCheck==='Fail'?'selected':''}>Fail</option></select></div>
+            <div><label class="label-text">Decision</label><select id="f9_dec" class="input-field"><option ${d.decision==='Pending'?'selected':''}>Pending</option><option ${d.decision==='Accepted'?'selected':''}>Accepted</option><option ${d.decision==='Rejected'?'selected':''}>Rejected</option></select></div>
+          </div>
+          <button id="f9_save" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-semibold">Save Inspection Decision</button>
+        `);
+      }
+
+      if (id === 10) {
+        const d = req.fn10;
+        return cardShell(10, 'Goods Receipt (GRN)', 'Generate Goods Receipt Note, update inventory, and close delivery stage.', d.status, `
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div><label class="label-text">GRN Number</label><input id="f10_grn" class="input-field font-mono" value="${esc(d.grnNumber)}" placeholder="GRN-2026-XXX" /></div>
+            <div><label class="label-text">Procurement Status</label><select id="f10_stat" class="input-field"><option ${d.procStatus==='Receiving'?'selected':''}>Receiving</option><option ${d.procStatus==='Received'?'selected':''}>Received</option><option ${d.procStatus==='Closed'?'selected':''}>Closed</option></select></div>
+          </div>
+          <button id="f10_gen" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-semibold">Generate GRN &amp; Update Inventory</button>
+        `, 'grn');
+      }
+
+      if (id === 11) {
+        const d = req.fn11;
+        const tax = (Number(d.subtotal)||0) * ((Number(d.taxRate)||0)/100);
+        return cardShell(11, 'Invoice Processing', 'Upload/paste invoice, run AI Extraction, calculate tax (VAT), and match PO/GRN.', d.status, `
+          <div class="p-4 rounded-2xl border border-dashed border-indigo-300 bg-indigo-50/40 space-y-2">
+            <div class="flex justify-between items-center"><span class="text-xs font-bold text-indigo-950">Invoice CSV/Text Paste (Invoice#, Supplier, Qty, Subtotal)</span><button id="f11_ai" class="px-3 py-1.5 rounded-lg bg-indigo-600 text-white text-xs font-semibold">AI Extract Invoice</button></div>
+            <input id="f11_paste" class="input-field text-xs font-mono" placeholder="e.g. INV-2026-995, GlobalTech Systems, 6, 42600" value="${esc(d.pasteData)}" />
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+            <div><label class="label-text">Invoice #</label><input id="f11_num" class="input-field font-mono" value="${esc(d.invoiceNumber)}" /></div>
+            <div><label class="label-text">Invoice Qty</label><input id="f11_qty" type="number" class="input-field" value="${d.invoiceQty}" /></div>
+            <div><label class="label-text">Subtotal (${esc(req.currency)})</label><input id="f11_sub" type="number" class="input-field font-mono" value="${d.subtotal}" /></div>
+            <div><label class="label-text">VAT / Tax Rate (%)</label><input id="f11_tax" type="number" class="input-field" value="${d.taxRate}" /></div>
+          </div>
+          <div class="p-4 rounded-xl bg-slate-50 border flex flex-wrap justify-between gap-2 text-xs">
+            <span>Calculated Tax: <strong class="font-mono">${money(tax, req.currency)}</strong></span>
+            <span>Total Payable: <strong class="font-mono text-indigo-700">${money((Number(d.subtotal)||0) + tax, req.currency)}</strong></span>
+          </div>
+          <button id="f11_save" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-semibold">Save &amp; Match Invoice</button>
+        `);
+      }
+
+      if (id === 12) {
+        const d = req.fn12;
+        const m = calcThreeWay(req);
+        return cardShell(12, 'Payment & Three-Way Match Engine', 'Live automated comparison: PO ↔ GRN ↔ Invoice with variance flagging and resolution actions.', d.status, `
+          <div class="overflow-x-auto border border-slate-200 rounded-2xl">
+            <table class="w-full text-xs text-left">
+              <thead class="bg-slate-50 text-slate-600 font-semibold border-b border-slate-200">
+                <tr><th class="p-3">Control Check</th><th class="p-3">Purchase Order (PO)</th><th class="p-3">Goods Receipt (GRN)</th><th class="p-3">Invoice</th><th class="p-3">Status</th></tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                <tr>
+                  <td class="p-3 font-semibold">Quantity</td>
+                  <td class="p-3 font-mono">${m.poQty}</td>
+                  <td class="p-3 font-mono">${m.grnQty}</td>
+                  <td class="p-3 font-mono">${m.invQty}</td>
+                  <td class="p-3"><span class="px-2 py-0.5 rounded-full font-semibold ${m.shortDelivery ? 'bg-rose-50 text-rose-700 border border-rose-200' : 'bg-emerald-50 text-emerald-700 border border-emerald-200'}">${m.shortDelivery ? 'Short Delivery' : 'Matched ✓'}</span></td>
+                </tr>
+                <tr>
+                  <td class="p-3 font-semibold">Total Value (${esc(req.currency)})</td>
+                  <td class="p-3 font-mono">${money(m.poTotal, req.currency)}</td>
+                  <td class="p-3 font-mono text-slate-400">N/A</td>
+                  <td class="p-3 font-mono">${money(m.invTotal, req.currency)}</td>
+                  <td class="p-3"><span class="px-2 py-0.5 rounded-full font-semibold ${m.priceFlag ? 'bg-amber-50 text-amber-800 border border-amber-300' : 'bg-emerald-50 text-emerald-700 border border-emerald-200'}">${m.priceFlag ? `Variance ${m.priceVarPct.toFixed(1)}%` : 'Within 2% ✓'}</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+            <span class="text-xs font-bold text-slate-700 mr-2">Resolution Actions:</span>
+            <button id="f12_approveVar" class="px-3 py-1.5 rounded-lg bg-white border border-slate-300 hover:bg-emerald-50 text-xs font-semibold">Approve Variance</button>
+            <button id="f12_credit" class="px-3 py-1.5 rounded-lg bg-white border border-slate-300 hover:bg-amber-50 text-xs font-semibold">Request Credit Note</button>
+            <button id="f12_hold" class="px-3 py-1.5 rounded-lg bg-white border border-slate-300 hover:bg-rose-50 text-xs font-semibold">Hold Payment</button>
+            <span class="ml-auto text-xs font-semibold text-slate-600">State: ${esc(d.resolutionNote)}</span>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button id="f12_pay" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-semibold">Approve Payment &amp; Mark Paid</button>
+            <button id="f12_arch" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold">Complete &amp; Archive Record</button>
+          </div>
+        `, 'audit');
+      }
+      return '';
+    }
+
+    function openArtifact(key) {
+      const req = getReq();
+      const m = calcThreeWay(req);
+      const titles = { rfq: 'RFQ Pack', comparative: 'Comparative Bid Statement', po: 'Purchase Order', grn: 'Goods Receipt Note (GRN)', audit: 'Final Audit Pack' };
+      document.getElementById('printModalTitle').textContent = `${titles[key] || 'Document'} — ${req.referenceNumber || 'DRAFT'}`;
+      document.getElementById('printModalContent').innerHTML = `
+        <div class="border-b pb-4 flex justify-between items-start">
+          <div><div class="text-xl font-extrabold text-slate-900">ProcureAI</div><div class="text-xs text-slate-500">${esc(titles[key])}</div></div>
+          <div class="text-right text-xs"><div class="font-mono font-bold text-indigo-700">${esc(req.referenceNumber || 'DRAFT')}</div><div>${new Date().toLocaleDateString()}</div></div>
+        </div>
+        <div class="grid grid-cols-2 gap-3 text-xs bg-slate-50 p-3.5 rounded-xl border">
+          <div><span class="text-slate-500">Title:</span> <strong>${esc(req.fn1.title)}</strong></div>
+          <div><span class="text-slate-500">Department:</span> <strong>${esc(req.fn1.department)}</strong></div>
+          <div><span class="text-slate-500">Budget:</span> <strong>${money(req.fn1.estimatedBudget, req.currency)}</strong></div>
+          <div><span class="text-slate-500">Delivery:</span> <strong>${esc(req.fn1.deliveryLocation || 'TBD')}</strong></div>
+        </div>
+        ${key === 'rfq' ? `<div class="text-xs space-y-1"><div><strong>RFQ #:</strong> ${esc(req.fn3.rfqNumber || 'TBD')}</div><div><strong>Deadline:</strong> ${esc(req.fn3.deadline || 'TBD')}</div><div><strong>Criteria:</strong> ${esc(req.fn3.criteria)}</div><div><strong>Shortlisted Suppliers:</strong> ${esc(req.fn3.selectedSuppliers.join(', '))}</div></div>` : ''}
+        ${key === 'comparative' ? `<table class="w-full text-xs border"><thead class="bg-slate-100"><tr><th class="p-2 border text-left">Supplier</th><th class="p-2 border">Price</th><th class="p-2 border">Delivery</th><th class="p-2 border">Warranty</th></tr></thead><tbody>${req.fn4.quotes.map(q => `<tr><td class="p-2 border font-semibold">${esc(q.supplier)}</td><td class="p-2 border font-mono">${money(q.price, req.currency)}</td><td class="p-2 border">${q.deliveryDays} days</td><td class="p-2 border">${esc(q.warranty)}</td></tr>`).join('')}</tbody></table>` : ''}
+        ${key === 'po' ? `<div class="text-xs space-y-1"><div><strong>PO Number:</strong> ${esc(req.fn7.poNumber || 'TBD')}</div><div><strong>Contract ID:</strong> ${esc(req.fn7.contractId || 'TBD')}</div><div><strong>Quantity:</strong> ${m.poQty} • <strong>Unit Price:</strong> ${money(m.poUnit, req.currency)} • <strong>Total:</strong> ${money(m.poTotal, req.currency)}</div></div>` : ''}
+        ${key === 'grn' ? `<div class="text-xs space-y-1"><div><strong>GRN #:</strong> ${esc(req.fn10.grnNumber || 'TBD')}</div><div><strong>Delivery Note:</strong> ${esc(req.fn9.deliveryNote || 'TBD')}</div><div><strong>Qty Received:</strong> ${m.grnQty} / ${m.poQty}</div><div><strong>Inspection Decision:</strong> ${esc(req.fn9.decision)}</div></div>` : ''}
+        ${key === 'audit' ? `<div class="text-xs space-y-2"><div><strong>3-Way Match Variance:</strong> ${m.priceVarPct.toFixed(1)}% • <strong>Payment:</strong> ${esc(req.fn12.paymentStatus)}</div><div class="font-bold">Recent Audit Entries:</div>${state.auditLog.slice(0,6).map(a => `<div class="border-b py-1">${esc(a.stage)} — ${esc(a.event)} (${esc(a.role)})</div>`).join('')}</div>` : ''}
+      `;
+      document.getElementById('printModal').classList.remove('hidden');
+      document.getElementById('printModal').classList.add('flex');
+    }
+
+    function bindStageEvents(req, id) {
+      document.querySelectorAll('[data-open-stage]').forEach(b => b.addEventListener('click', () => { req.activeTab = Number(b.dataset.openStage); renderAll(); }));
+      document.querySelectorAll('[data-select-req]').forEach(b => b.addEventListener('click', () => { state.activeReqId = b.dataset.selectReq; renderAll(); }));
+      document.querySelectorAll('[data-nav]').forEach(b => b.addEventListener('click', () => { req.activeTab = Number(b.dataset.nav); renderAll(); }));
+      document.querySelectorAll('[data-print]').forEach(b => b.addEventListener('click', () => openArtifact(b.dataset.print)));
+
+      if (id === 1) {
+        const sync = () => {
+          const d = req.fn1;
+          d.requesterName = document.getElementById('f1_name').value; d.requesterEmail = document.getElementById('f1_email').value;
+          d.department = document.getElementById('f1_dept').value; d.title = document.getElementById('f1_title').value;
+          req.currency = document.getElementById('f1_cur').value; d.description = document.getElementById('f1_desc').value;
+          d.quantity = Number(document.getElementById('f1_qty').value)||1; d.estimatedBudget = Number(document.getElementById('f1_budget').value)||0;
+          d.requiredDate = document.getElementById('f1_date').value; d.deliveryLocation = document.getElementById('f1_loc').value;
+          d.justification = document.getElementById('f1_just').value;
+        };
+        document.getElementById('f1_file')?.addEventListener('change', e => { sync(); Array.from(e.target.files||[]).forEach(f => req.fn1.attachments.push({name:f.name})); toast('File attached.', 'info'); renderAll(); });
+        document.getElementById('f1_save')?.addEventListener('click', () => { sync(); req.fn1.status = 'Draft'; logAudit(req, 'Fn 01', 'Saved draft'); toast('Draft saved.'); renderAll(); });
+        document.getElementById('f1_submit')?.addEventListener('click', () => { sync(); req.fn1.status = 'Submitted'; logAudit(req, 'Fn 01', 'Submitted for approval'); toast('Submitted.', 'info'); renderAll(); });
+        document.getElementById('f1_approve')?.addEventListener('click', () => { sync(); if (!req.referenceNumber) req.referenceNumber = `PR-2026-${Math.floor(100+Math.random()*900)}`; req.fn1.status = 'Approved'; logAudit(req, 'Fn 01', `Approved (${req.referenceNumber})`); toast(`Approved: ${req.referenceNumber}`); renderAll(); });
+        document.getElementById('f1_return')?.addEventListener('click', () => { sync(); req.fn1.status = 'Returned'; logAudit(req, 'Fn 01', 'Returned'); toast('Returned.', 'warn'); renderAll(); });
+        document.getElementById('f1_reject')?.addEventListener('click', () => { sync(); req.fn1.status = 'Rejected'; logAudit(req, 'Fn 01', 'Rejected'); toast('Rejected.', 'warn'); renderAll(); });
+      }
+      if (id === 2) {
+        const sync = () => {
+          const d = req.fn2; d.detailedSpec = document.getElementById('f2_spec').value; d.category = document.getElementById('f2_cat').value;
+          d.standards = document.getElementById('f2_std').value; d.technicalReq = document.getElementById('f2_tech').value;
+          d.qualityReq = document.getElementById('f2_qual').value; d.warranty = document.getElementById('f2_war').value; d.deliveryReq = document.getElementById('f2_del').value;
+        };
+        document.getElementById('f2_fix')?.addEventListener('click', () => { sync(); if(!req.fn2.standards) req.fn2.standards='ISO 9001'; if(!req.fn2.warranty) req.fn2.warranty='24 months'; if(!req.fn2.deliveryReq) req.fn2.deliveryReq='DDP Site'; if(!req.fn2.technicalReq) req.fn2.technicalReq='Standard OEM technical compliance'; toast('Auto-filled missing terms.', 'info'); renderAll(); });
+        document.getElementById('f2_ai')?.addEventListener('click', () => { sync(); const m = []; if(!req.fn2.warranty) m.push('Warranty'); if(!req.fn2.standards) m.push('Standards'); if(!req.fn2.deliveryReq) m.push('Incoterms'); if(!req.fn2.technicalReq) m.push('Technical Specs'); const score = Math.max(20, 100 - m.length * 20); req.fn2.aiReview = { score, msg: m.length ? `Flagged missing: ${m.join(', ')}.` : 'All mandatory fields complete.' }; logAudit(req, 'Fn 02', `AI Review ${score}/100`); toast(`AI Review: ${score}/100`, 'info'); renderAll(); });
+        document.getElementById('f2_save')?.addEventListener('click', () => { sync(); toast('Specification saved.'); renderAll(); });
+        document.getElementById('f2_approve')?.addEventListener('click', () => { sync(); req.fn2.status = 'Approved'; logAudit(req, 'Fn 02', 'Specification approved'); toast('Specification approved.'); renderAll(); });
+      }
+      if (id === 3) {
+        const sync = () => { req.fn3.searchQuery = document.getElementById('f3_search').value; req.fn3.deadline = document.getElementById('f3_dead').value; req.fn3.rfqNumber = document.getElementById('f3_ref').value; req.fn3.criteria = document.getElementById('f3_crit').value; };
+        document.getElementById('f3_search')?.addEventListener('input', () => { sync(); renderAll(); });
+        document.querySelectorAll('[data-sup]').forEach(b => b.addEventListener('click', () => { sync(); const n = b.dataset.sup; req.fn3.selectedSuppliers = req.fn3.selectedSuppliers.includes(n) ? req.fn3.selectedSuppliers.filter(x=>x!==n) : [...req.fn3.selectedSuppliers, n]; renderAll(); }));
+        document.getElementById('f3_send')?.addEventListener('click', () => { sync(); req.fn3.rfqNumber = req.fn3.rfqNumber || uid('RFQ'); req.fn3.status = 'Completed'; logAudit(req, 'Fn 03', `Sent RFQ ${req.fn3.rfqNumber}`); toast('RFQ sent.'); renderAll(); });
+      }
+      if (id === 4) {
+        document.getElementById('f4_ai')?.addEventListener('click', () => {
+          const raw = (document.getElementById('f4_paste').value || '').trim();
+          req.fn4.pasteData = raw;
+          if (raw) {
+            const parts = raw.split(',').map(s => s.trim());
+            if (parts[0]) req.fn4.quotes.push({ id: uid('QT'), supplier: parts[0], price: Number(parts[1])||0, deliveryDays: Number(parts[2])||14, warranty: parts[3]||'12 months', compliance: parts[4]||'Compliant' });
+          } else {
+            req.fn4.quotes.forEach((q, i) => { if(!q.price) q.price = Math.round((Number(req.fn1.estimatedBudget)||40000) * (0.96 - i*0.04)); });
+          }
+          logAudit(req, 'Fn 04', 'AI extracted quotation data'); toast('Quotation data extracted.', 'info'); renderAll();
+        });
+        document.getElementById('f4_save')?.addEventListener('click', () => {
+          document.querySelectorAll('[data-qi]').forEach(el => { const q = req.fn4.quotes[Number(el.dataset.qi)]; if(q) q[el.dataset.qf] = el.type==='number'?Number(el.value)||0:el.value; });
+          req.fn4.status = 'Completed'; logAudit(req, 'Fn 04', 'Saved quotation matrix'); toast('Saved.'); renderAll();
+        });
+      }
+      if (id === 5) {
+        document.getElementById('f5_approve')?.addEventListener('click', () => {
+          req.fn5.techScore = Number(document.getElementById('f5_tech').value)||0; req.fn5.compScore = Number(document.getElementById('f5_comp').value)||0; req.fn5.finScore = Number(document.getElementById('f5_fin').value)||0;
+          req.fn5.reportSummary = document.getElementById('f5_rep').value; req.fn5.approved = true; req.fn5.status = 'Approved';
+          logAudit(req, 'Fn 05', 'Approved evaluation report'); toast('Evaluation approved.'); renderAll();
+        });
+      }
+      if (id === 6) {
+        document.getElementById('f6_save')?.addEventListener('click', () => {
+          req.fn6.selectedSupplier = document.getElementById('f6_sup').value; req.fn6.originalPrice = Number(document.getElementById('f6_orig').value)||0;
+          req.fn6.revisedPrice = Number(document.getElementById('f6_rev').value)||0; req.fn6.brief = document.getElementById('f6_brief').value; req.fn6.outcome = document.getElementById('f6_out').value; req.fn6.status = 'Completed';
+          logAudit(req, 'Fn 06', 'Submitted negotiation'); toast('Negotiation saved.'); renderAll();
+        });
+      }
+      if (id === 7) {
+        document.getElementById('f7_issue')?.addEventListener('click', () => {
+          req.fn7.contractId = document.getElementById('f7_ctr').value || uid('CTR'); req.fn7.poNumber = document.getElementById('f7_po').value || uid('PO');
+          req.fn7.poQty = Number(document.getElementById('f7_qty').value)||1; req.fn7.poUnitPrice = Number(document.getElementById('f7_unit').value)||0;
+          req.fn7.recommendation = document.getElementById('f7_rec').value; req.fn7.status = 'Approved';
+          logAudit(req, 'Fn 07', `Issued ${req.fn7.poNumber}`); toast(`Issued PO ${req.fn7.poNumber}`); renderAll();
+        });
+      }
+      if (id === 8) {
+        document.getElementById('f8_save')?.addEventListener('click', () => {
+          req.fn8.orderStatus = document.getElementById('f8_stat').value; req.fn8.expectedDelivery = document.getElementById('f8_exp').value; req.fn8.expeditingNote = document.getElementById('f8_note').value;
+          req.fn8.status = req.fn8.orderStatus === 'Dispatched' ? 'Completed' : 'In Review';
+          logAudit(req, 'Fn 08', `Order: ${req.fn8.orderStatus}`); toast('Order updated.'); renderAll();
+        });
+      }
+      if (id === 9) {
+        document.getElementById('f9_save')?.addEventListener('click', () => {
+          req.fn9.deliveryNote = document.getElementById('f9_dn').value; req.fn9.qtyReceived = Number(document.getElementById('f9_qty').value)||0;
+          req.fn9.creditNote = document.getElementById('f9_cn').value; req.fn9.qualityCheck = document.getElementById('f9_qc').value;
+          req.fn9.specCheck = document.getElementById('f9_sc').value; req.fn9.decision = document.getElementById('f9_dec').value;
+          req.fn9.status = req.fn9.decision === 'Accepted' ? 'Completed' : 'In Review';
+          logAudit(req, 'Fn 09', `Inspection: ${req.fn9.decision}`); toast('Inspection saved.'); renderAll();
+        });
+      }
+      if (id === 10) {
+        document.getElementById('f10_gen')?.addEventListener('click', () => {
+          req.fn10.grnNumber = document.getElementById('f10_grn').value || uid('GRN'); req.fn10.procStatus = document.getElementById('f10_stat').value;
+          req.fn10.inventoryUpdated = true; req.fn10.status = 'Completed';
+          logAudit(req, 'Fn 10', `GRN ${req.fn10.grnNumber} generated`); toast(`GRN ${req.fn10.grnNumber} ready.`); renderAll();
+        });
+      }
+      if (id === 11) {
+        document.getElementById('f11_ai')?.addEventListener('click', () => {
+          const raw = (document.getElementById('f11_paste').value || '').trim();
+          if (raw) {
+            const p = raw.split(',').map(s => s.trim());
+            if (p[0]) req.fn11.invoiceNumber = p[0]; if (p[1]) req.fn11.supplierName = p[1]; if (p[2]) req.fn11.invoiceQty = Number(p[2])||0; if (p[3]) req.fn11.subtotal = Number(p[3])||0;
+          }
+          logAudit(req, 'Fn 11', 'AI extracted invoice'); toast('Invoice extracted.', 'info'); renderAll();
+        });
+        document.getElementById('f11_save')?.addEventListener('click', () => {
+          req.fn11.invoiceNumber = document.getElementById('f11_num').value || uid('INV'); req.fn11.invoiceQty = Number(document.getElementById('f11_qty').value)||0;
+          req.fn11.subtotal = Number(document.getElementById('f11_sub').value)||0; req.fn11.taxRate = Number(document.getElementById('f11_tax').value)||0; req.fn11.status = 'Completed';
+          logAudit(req, 'Fn 11', `Matched ${req.fn11.invoiceNumber}`); toast('Invoice saved.'); renderAll();
+        });
+      }
+      if (id === 12) {
+        document.getElementById('f12_approveVar')?.addEventListener('click', () => { req.fn12.resolutionNote = 'Variance Approved'; req.fn12.threeWayMatch = true; logAudit(req, 'Fn 12', 'Approved variance'); toast('Variance approved.', 'info'); renderAll(); });
+        document.getElementById('f12_credit')?.addEventListener('click', () => { req.fn12.resolutionNote = 'Credit Note Requested'; logAudit(req, 'Fn 12', 'Requested credit note'); toast('Credit note requested.', 'warn'); renderAll(); });
+        document.getElementById('f12_hold')?.addEventListener('click', () => { req.fn12.resolutionNote = 'Payment On Hold'; req.fn12.paymentStatus = 'On Hold'; logAudit(req, 'Fn 12', 'Payment held'); toast('Payment placed on hold.', 'warn'); renderAll(); });
+        document.getElementById('f12_pay')?.addEventListener('click', () => { req.fn12.threeWayMatch = true; req.fn12.paymentStatus = 'Paid'; req.fn12.status = 'Paid'; logAudit(req, 'Fn 12', 'Marked Paid'); toast('Payment executed.'); renderAll(); });
+        document.getElementById('f12_arch')?.addEventListener('click', () => { req.fn12.archived = true; req.fn12.status = 'Archived'; logAudit(req, 'Fn 12', 'Archived procurement'); toast('Record archived.', 'info'); renderAll(); });
+      }
+    }
+
+    function openAudit() {
+      document.getElementById('auditList').innerHTML = state.auditLog.map(a => `
+        <div class="p-3 rounded-xl border border-slate-200 bg-slate-50 text-xs flex justify-between gap-2">
+          <div><span class="font-mono font-bold text-indigo-700 mr-1">${esc(a.ref)}</span><span class="font-semibold text-slate-900">${esc(a.stage)}: ${esc(a.event)}</span><div class="text-slate-500 mt-0.5">${esc(a.role)}</div></div>
+          <span class="text-[10px] font-mono text-slate-400 shrink-0">${fmtDate(a.at)}</span>
+        </div>
+      `).join('');
+      const m = document.getElementById('auditModal'); m.classList.remove('hidden'); m.classList.add('flex');
+    }
+
+    const closeSidebar = () => { document.getElementById('sidebar').classList.add('-translate-x-full'); document.getElementById('sidebarBackdrop').classList.add('hidden'); };
+    document.getElementById('openSidebarBtn').addEventListener('click', () => { document.getElementById('sidebar').classList.remove('-translate-x-full'); document.getElementById('sidebarBackdrop').classList.remove('hidden'); });
+    document.getElementById('closeSidebarBtn').addEventListener('click', closeSidebar);
+    document.getElementById('sidebarBackdrop').addEventListener('click', closeSidebar);
+    document.getElementById('collapseSidebarBtn').addEventListener('click', () => { state.sidebarCollapsed = !state.sidebarCollapsed; saveState(); renderAll(); });
+
+    document.getElementById('reqSelector').addEventListener('change', e => { state.activeReqId = e.target.value; renderAll(); });
+    document.getElementById('roleSelector').addEventListener('change', e => { state.activeRole = e.target.value; renderAll(); });
+    document.getElementById('newReqBtn').addEventListener('click', () => { const n = createBlankReq(); state.requisitions.unshift(n); state.activeReqId = n.id; logAudit(n, 'Fn 01', 'Created new procurement'); toast('New procurement created.'); renderAll(); });
+
+    document.getElementById('openAuditBtn').addEventListener('click', openAudit);
+    document.getElementById('sidebarAuditBtn').addEventListener('click', openAudit);
+    document.getElementById('closeAuditBtn').addEventListener('click', () => { document.getElementById('auditModal').classList.add('hidden'); document.getElementById('auditModal').classList.remove('flex'); });
+
+    document.getElementById('printMenuBtn').addEventListener('click', e => { e.stopPropagation(); document.getElementById('printMenu').classList.toggle('hidden'); });
+    document.addEventListener('click', () => document.getElementById('printMenu').classList.add('hidden'));
+    document.querySelectorAll('[data-artifact]').forEach(b => b.addEventListener('click', () => { document.getElementById('printMenu').classList.add('hidden'); openArtifact(b.dataset.artifact); }));
+    document.getElementById('closePrintBtn').addEventListener('click', () => { document.getElementById('printModal').classList.add('hidden'); document.getElementById('printModal').classList.remove('flex'); });
+    document.getElementById('printDocBtn').addEventListener('click', () => window.print());
+
+    document.getElementById('exportCsvBtn').addEventListener('click', () => {
+      const hdr = 'Ref,Title,Department,Currency,Budget,Fn1_Status,Fn12_Status\n';
+      const rows = state.requisitions.map(r => [r.referenceNumber||'DRAFT', r.fn1.title, r.fn1.department, r.currency, r.fn1.estimatedBudget, r.fn1.status, r.fn12.status].map(v => `"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n');
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([hdr+rows], {type:'text/csv'})); a.download = 'procureai-registry.csv'; a.click(); toast('CSV exported.', 'info');
+    });
+    document.getElementById('exportJsonBtn').addEventListener('click', () => {
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], {type:'application/json'})); a.download = 'procureai-state.json'; a.click(); toast('JSON exported.', 'info');
+    });
+
+    renderAll();
+  </script>
+</body>
+</html>
